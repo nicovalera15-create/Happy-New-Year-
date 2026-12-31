@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d12">
+<title>A Little Sunshine for Nadine</title>
+<style>
+:root{color-scheme:dark;--gold:#f5bd3d;--cream:#fff1cc}
+*{box-sizing:border-box}
+html{background:#080d12;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 52%,#1b211d 0,#0b1115 46%,#070b10 100%);color:#f8f2e6;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+main{width:min(100%,820px);min-height:100vh;min-height:100svh;margin:auto;padding:clamp(22px,5vh,48px) 18px 34px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.kicker{font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#eebd55;margin:0 0 12px}
+h1{font-size:clamp(37px,9vw,66px);line-height:1.05;font-weight:400;color:#fff0ca;margin:0;text-shadow:0 3px 28px #e6a62b33}
+.sub{font:15px/1.6 system-ui,sans-serif;color:#c6c4bc;margin:12px 0 0}
+#stage{width:100%;height:clamp(390px,57vh,590px);min-height:390px;position:relative;margin:0 auto;overflow:hidden;isolation:isolate}
+#sky{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:0;touch-action:pan-y}
+.actions{position:relative;z-index:2;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:2px 0 0}
+button{appearance:none;border:1px solid #e9b33f;background:linear-gradient(135deg,#9c641b,#e4a52c);color:#160f08;border-radius:999px;padding:14px 21px;font:700 14px system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 26px #0006;cursor:pointer}
+button.secondary{background:#ffffff0d;color:#f8e8bd;border-color:#ffffff40}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+.hint{font:13px/1.6 system-ui,sans-serif;color:#aeb0ad;margin:18px 0 0}
+#letter{display:none;width:min(100%,650px);margin:26px auto 0;padding:clamp(20px,5vw,34px);border:1px solid #d7a83e70;border-radius:20px;background:linear-gradient(145deg,#121d20f5,#101018f5);box-shadow:0 20px 70px #0009;text-align:left;position:relative;z-index:2}
+#letter.open{display:block;animation:rise .8s ease both}
+#letter h2{text-align:center;color:#ffd66e;font-size:clamp(24px,5vw,33px);font-weight:400;margin:0 0 20px}
+#letter p{font-size:clamp(16px,3.7vw,19px);line-height:1.72;color:#f5f0e5;margin:0 0 15px}
+#letter .sign{text-align:right;color:#ffd66e;margin:22px 0 0}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:480px){main{padding-top:27px}#stage{height:440px;min-height:440px}.actions{gap:9px}button{padding:13px 17px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">A little something for you</p>
+  <h1>For Nadine <span aria-hidden="true">🌻</span></h1>
+  <p class="sub">A whole bouquet of sunshine, just for you.</p>
+  <div id="stage" role="img" aria-label="Sixteen golden sunflowers bloom into a wrapped bouquet, with falling petals and gentle rain."><canvas id="sky"></canvas></div>
+  <div class="actions">
+    <button id="bloom" type="button">Watch it bloom again</button>
+    <button id="show" class="secondary" type="button">Read your message</button>
+    <button id="sound" class="secondary" type="button" aria-pressed="false">♫ Play gentle music</button>
+  </div>
+  <p class="hint">Turn your sound on, take a moment, and let the sunflowers bloom.</p>
+  <section id="letter" aria-live="polite">
+    <h2>Happy New Year, bb! ❤️</h2>
+    <p>Another new year with you! Even though we aren’t physically together this holiday, I know it won’t be long until we finally get to spend these moments together, and I honestly can’t wait for that day!</p>
+    <p>I love you so much! Here’s to another year of us, bb!</p>
+    <p>Let’s make 2027 our year!</p>
+    <p>Here’s to achieving everything we’ve been wanting and working for. I know we have so much more ahead of us, and I can’t wait to experience all of it with you.</p>
+    <p>To us, bb! ❤️</p>
+  </section>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:true}),stage=document.getElementById('stage');
+if(!ctx){stage.innerHTML='<p style="padding:2rem;color:#fff">Your browser could not start the animation. Please open this page in Safari or Chrome.</p>';return;}
+let w=0,h=0,dpr=1,flowers=[],rain=[],loose=[],started=performance.now(),raf=0;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){const r=stage.getBoundingClientRect();w=Math.max(280,r.width);h=Math.max(390,r.height);dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);layout();seed();}
+function layout(){
+ const pts=[[.50,.19],[.34,.28],[.66,.28],[.19,.40],[.43,.39],[.58,.40],[.81,.41],[.28,.52],[.49,.51],[.72,.53],[.38,.64],[.61,.64],[.16,.64],[.84,.64],[.50,.72],[.29,.72]];
+ const scale=Math.min(w/390,h/440);flowers=pts.map((p,i)=>({x:w*p[0],y:h*p[1],r:(i===0?27:i%4===0?24:20)*scale,delay:i*185,angle:(i%5-2)*.075,turn:(i*1.73)%6.28,seed:i}));
+}
+function seed(){rain=Array.from({length:Math.max(35,Math.floor(w/8))},()=>({x:Math.random()*w,y:Math.random()*h,v:1.4+Math.random()*2.1,len:7+Math.random()*12,a:.08+Math.random()*.18}));loose=Array.from({length:19},(_,i)=>({x:Math.random()*w,y:Math.random()*h,vy:.35+Math.random()*.8,vx:-.45+Math.random()*.9,rot:Math.random()*6.28,vr:-.025+Math.random()*.05,s:3+Math.random()*4,delay:1800+i*140}));}
+function petalPath(rad){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-rad*.38,-rad*.24,-rad*.42,-rad*.9,0,-rad);ctx.bezierCurveTo(rad*.42,-rad*.9,rad*.38,-rad*.24,0,0);}
+function flower(f,elapsed){const p=clamp((elapsed-f.delay)/1050,0,1);if(p<=0)return;const e=1-Math.pow(1-p,3),r=f.r*e;
+ ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+ // stem and leaves grow first, behind the head
+ const stem=clamp((elapsed-f.delay+250)/1450,0,1);ctx.strokeStyle='#397344';ctx.lineWidth=Math.max(2.5,r*.12);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,r*.55);ctx.bezierCurveTo(-r*.12,r*1.8,r*.18,r*3.5,0,r*5.5*stem);ctx.stroke();
+ for(let j=0;j<2;j++){ctx.save();ctx.translate(j?2:-2,r*(2.1+j*.95)*stem);ctx.rotate(j?-.58:.62);const lg=r*(1.1+j*.08);let g=ctx.createLinearGradient(0,-lg,lg*.5,lg*.4);g.addColorStop(0,'#8ab65b');g.addColorStop(.45,'#397d43');g.addColorStop(1,'#17462d');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(lg*.35,-lg*.65,lg*1.25,-lg*.55,lg*1.45,-lg*.05);ctx.bezierCurveTo(lg*.9,lg*.35,lg*.38,lg*.22,0,0);ctx.fill();ctx.strokeStyle='#b2c76a66';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(lg*.6,-lg*.12,lg*1.3,-lg*.1);ctx.stroke();ctx.restore();}
+ // layered, individually shaded petals
+ const layers=[{n:22,offset:0,rx:.205,ry:.58},{n:18,offset:.16,rx:.17,ry:.48}];
+ for(let li=0;li<layers.length;li++){const L=layers[li];for(let k=0;k<L.n;k++){const a=(k/L.n)*Math.PI*2+f.turn+L.offset;ctx.save();ctx.rotate(a);ctx.translate(0,-r*.23);ctx.scale(e,e);let grad=ctx.createLinearGradient(0,-r*.08,0,-r*1.08);grad.addColorStop(0,li?'#c77a16':'#b96c12');grad.addColorStop(.22,li?'#f3ad25':'#ffd34c');grad.addColorStop(.72,li?'#ffe16a':'#ffe98b');grad.addColorStop(1,'#fff0b0');ctx.fillStyle=grad;ctx.strokeStyle='#9d5d12aa';ctx.lineWidth=.65;petalPath(r);ctx.fill();ctx.stroke();ctx.restore();}}
+ // dark textured seed disk
+ const disk=ctx.createRadialGradient(-r*.15,-r*.18,r*.03,0,0,r*.49);disk.addColorStop(0,'#93602a');disk.addColorStop(.35,'#58351d');disk.addColorStop(.78,'#342015');disk.addColorStop(1,'#17120f');ctx.fillStyle=disk;ctx.beginPath();ctx.arc(0,0,r*.46,0,Math.PI*2);ctx.fill();
+ for(let n=0;n<125;n++){const a=n*2.399,fraction=Math.sqrt((n+.5)/125),rr=r*.415*fraction;ctx.fillStyle=n%3===0?'#d49b46':n%3===1?'#160f0c':'#8b572b';ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,Math.max(.65,r*.018),0,Math.PI*2);ctx.fill();}
+ ctx.restore();}
+function wrap(elapsed){const reveal=clamp((elapsed-2100)/1600,0,1);if(!reveal)return;const cx=w/2,top=h*.64,bottom=h*.96,half=Math.min(w*.37,145);ctx.save();ctx.globalAlpha=reveal;
+ // rear folded paper
+ let paper=ctx.createLinearGradient(cx-half,top,cx+half,bottom);paper.addColorStop(0,'#8d6944');paper.addColorStop(.25,'#e5d0a5');paper.addColorStop(.58,'#b89a6e');paper.addColorStop(1,'#f0dfb9');ctx.fillStyle=paper;ctx.strokeStyle='#e8d5ae';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-half*.78,top);ctx.quadraticCurveTo(cx-half*.4,top+35,cx-half*.62,bottom);ctx.quadraticCurveTo(cx,bottom+10,cx+half*.62,bottom);ctx.quadraticCurveTo(cx+half*.4,top+35,cx+half*.78,top);ctx.closePath();ctx.fill();ctx.stroke();
+ // folded side flaps
+ ctx.fillStyle='#d9c39a';ctx.beginPath();ctx.moveTo(cx-half*.78,top);ctx.lineTo(cx-half*1.05,bottom-4);ctx.lineTo(cx-half*.1,bottom-10);ctx.closePath();ctx.fill();ctx.fillStyle='#a9875d';ctx.beginPath();ctx.moveTo(cx+half*.78,top);ctx.lineTo(cx+half*1.05,bottom-4);ctx.lineTo(cx+half*.1,bottom-10);ctx.closePath();ctx.fill();
+ // ribbon band and bow
+ const by=bottom-38;ctx.strokeStyle='#8b4c22';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(cx-half*.57,by+9);ctx.quadraticCurveTo(cx,by+19,cx+half*.57,by+9);ctx.stroke();ctx.strokeStyle='#e2b65d';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#b87935';ctx.beginPath();ctx.ellipse(cx-13,by-2,18,10,-.45,0,Math.PI*2);ctx.ellipse(cx+13,by-2,18,10,.45,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c76d';ctx.beginPath();ctx.arc(cx,by,7,0,Math.PI*2);ctx.fill();ctx.restore();}
+function background(){const g=ctx.createRadialGradient(w*.5,h*.46,8,w*.5,h*.48,Math.max(w,h)*.62);g.addColorStop(0,'#3b2b13');g.addColorStop(.35,'#18201b');g.addColorStop(1,'#080e13');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+function draw(now){const elapsed=reduced?9000:now-started;ctx.clearRect(0,0,w,h);background();
+ // gentle rain behind the flowers
+ for(const d of rain){d.y+=d.v;d.x-=.35;if(d.y>h){d.y=-20;d.x=Math.random()*w;}ctx.strokeStyle=`rgba(180,203,207,${d.a})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-2,d.y+d.len);ctx.stroke();}
+ // bouquet stems first, then heads, so the composition has depth
+ flowers.forEach(f=>flower(f,elapsed));wrap(elapsed);
+ for(const q of loose){if(elapsed<q.delay)continue;q.y+=q.vy;q.x+=q.vx+Math.sin(now/900+q.rot)*.35;q.rot+=q.vr;if(q.y>h+12){q.y=-10;q.x=Math.random()*w;}ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);const gg=ctx.createLinearGradient(-q.s,0,q.s,0);gg.addColorStop(0,'#d98d1e');gg.addColorStop(.5,'#ffe47a');gg.addColorStop(1,'#b86b12');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(0,0,q.s*.65,q.s*1.8,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+ if(!reduced)raf=requestAnimationFrame(draw);
+}
+function restart(){cancelAnimationFrame(raf);started=performance.now();seed();raf=requestAnimationFrame(draw);document.getElementById('letter').classList.remove('open');document.getElementById('show').textContent='Read your message';}
+function showLetter(){const letter=document.getElementById('letter');letter.classList.add('open');letter.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
+document.getElementById('bloom').addEventListener('click',restart);document.getElementById('show').addEventListener('click',showLetter);
+// A soft, original bell-like melody. Browsers require a tap before audio can play.
+let audioContext=null,musicTimer=null,musicOn=false,noteIndex=0;
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function playNote(){if(!audioContext||audioContext.state!=='running')return;const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=melody[noteIndex%melody.length];noteIndex++;gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+1.05);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+1.08);}
+async function toggleMusic(){const button=document.getElementById('sound');if(musicOn){clearInterval(musicTimer);musicTimer=null;musicOn=false;button.textContent='♫ Play gentle music';button.setAttribute('aria-pressed','false');if(audioContext){await audioContext.suspend();}return;}try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx){button.textContent='Sound unavailable in this browser';return;}audioContext=audioContext||new AudioCtx();await audioContext.resume();musicOn=true;button.textContent='♫ Pause music';button.setAttribute('aria-pressed','true');playNote();musicTimer=setInterval(playNote,620);}catch(error){button.textContent='Tap to try sound again';}}
+document.getElementById('sound').addEventListener('click',toggleMusic);
+window.addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);resize();raf=requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
