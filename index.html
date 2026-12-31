@@ -40,7 +40,8 @@ button:focus-visible{outline:2px solid white;outline-offset:4px}
   <div class="actions">
     <button id="bloom" type="button">Watch it bloom again</button>
     <button id="show" class="secondary" type="button">Read your message</button>
-    <button id="sound" class="secondary" type="button" aria-pressed="false">♫ Play gentle music</button>
+    <button id="sound" class="secondary" type="button" aria-pressed="false">♫ Play my song</button>
+    <audio id="bgMusic" src="music.mp3" preload="metadata" loop></audio>
   </div>
   <p class="hint">Turn your sound on, take a moment, and let the sunflowers bloom.</p>
   <section id="letter" aria-live="polite">
@@ -98,11 +99,16 @@ function draw(now){const elapsed=reduced?9000:now-started;ctx.clearRect(0,0,w,h)
 function restart(){cancelAnimationFrame(raf);started=performance.now();seed();raf=requestAnimationFrame(draw);document.getElementById('letter').classList.remove('open');document.getElementById('show').textContent='Read your message';}
 function showLetter(){const letter=document.getElementById('letter');letter.classList.add('open');letter.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
 document.getElementById('bloom').addEventListener('click',restart);document.getElementById('show').addEventListener('click',showLetter);
-// A soft, original bell-like melody. Browsers require a tap before audio can play.
-let audioContext=null,musicTimer=null,musicOn=false,noteIndex=0;
-const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
-function playNote(){if(!audioContext||audioContext.state!=='running')return;const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=melody[noteIndex%melody.length];noteIndex++;gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+1.05);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+1.08);}
-async function toggleMusic(){const button=document.getElementById('sound');if(musicOn){clearInterval(musicTimer);musicTimer=null;musicOn=false;button.textContent='♫ Play gentle music';button.setAttribute('aria-pressed','false');if(audioContext){await audioContext.suspend();}return;}try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx){button.textContent='Sound unavailable in this browser';return;}audioContext=audioContext||new AudioCtx();await audioContext.resume();musicOn=true;button.textContent='♫ Pause music';button.setAttribute('aria-pressed','true');playNote();musicTimer=setInterval(playNote,620);}catch(error){button.textContent='Tap to try sound again';}}
+// Play the user's own MP3 file (music.mp3 in the same folder as index.html).
+const music=document.getElementById('bgMusic');
+async function toggleMusic(){
+  const button=document.getElementById('sound');
+  if(music.paused){
+    try{await music.play();button.textContent='♫ Pause music';button.setAttribute('aria-pressed','true');}
+    catch(error){button.textContent='Could not play music.mp3';button.setAttribute('aria-pressed','false');console.error('Audio playback failed:',error);}
+  }else{music.pause();button.textContent='♫ Play my song';button.setAttribute('aria-pressed','false');}
+}
+music.addEventListener('ended',()=>{const button=document.getElementById('sound');button.textContent='♫ Play my song';button.setAttribute('aria-pressed','false');});
 document.getElementById('sound').addEventListener('click',toggleMusic);
 window.addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);resize();raf=requestAnimationFrame(draw);
 })();
